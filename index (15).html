@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz de Língua Inglesa | Colégio Ideal - 6º Ano</title>
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-orange: #F15A24;
+      --bg-orange-soft: #D95427;
+      --dark-purple: #2B1842;
+      --purple-hover: #3D235C;
+      --card-white: #FFFFFF;
+      --success-green: #2E7D32;
+      --error-red: #C62828;
+      --gray-bg: #F9F9FB;
+      --border-gray: #E5E5EA;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-orange-soft);
+      color: var(--dark-purple);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 10px 15px 30px 15px;
+      transition: background-color 0.4s ease;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      width: 100%;
+      background: var(--bg-orange-soft);
+      transition: background 0.4s ease;
+    }
+
+    .logo-card {
+      background: var(--card-white);
+      padding: 0;
+      border-radius: 20px;
+      border: 3px solid var(--dark-purple);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      overflow: hidden;
+      width: 120px;
+      height: 120px;
+    }
+
+    .logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .app-header h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--card-white);
+      text-shadow: 0 2px 4px rgba(0,0,0,0.25);
+      margin-bottom: 2px;
+      text-align: center;
+    }
+
+    .app-header p {
+      font-size: 0.95rem;
+      color: #FFF;
+      font-weight: 700;
+      opacity: 0.95;
+      letter-spacing: 0.5px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 650px;
+      z-index: 5;
+      position: relative;
+      margin-top: 10px;
+    }
+
+    .page {
+      display: none;
+      background: var(--card-white);
+      border-radius: 24px;
+      padding: 22px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      animation: fadeIn 0.35s ease-in-out;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Caixa de texto com rolagem centralizada para PÁGINA 1 */
+    .summary-scrollbox {
+      max-height: 290px;
+      overflow-y: auto;
+      padding: 16px;
+      border: 2px dashed rgba(241, 90, 36, 0.35);
+      border-radius: 16px;
+      background-color: #FFFDFB;
+      margin: 15px 0;
+    }
+
+    .summary-scrollbox::-webkit-scrollbar {
+      width: 7px;
+    }
+    .summary-scrollbox::-webkit-scrollbar-thumb {
+      background: var(--dark-purple);
+      border-radius: 4px;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      color: var(--dark-purple);
+      text-align: center;
+      margin-bottom: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .topic-title {
+      font-weight: 800;
+      color: var(--primary-orange);
+      margin-top: 14px;
+      margin-bottom: 4px;
+      font-size: 0.98rem;
+    }
+
+    .topic-title:first-of-type {
+      margin-top: 8px;
+    }
+
+    p, li {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #333;
+    }
+
+    ul {
+      margin-left: 18px;
+      margin-bottom: 8px;
+    }
+
+    .example {
+      background-color: #F4F0F9;
+      padding: 6px 10px;
+      border-left: 4px solid var(--dark-purple);
+      border-radius: 6px;
+      margin: 6px 0;
+      font-weight: 500;
+      font-size: 0.85rem;
+      color: var(--dark-purple);
+    }
+
+    /* Botão Principal em Roxo Escuro */
+    .btn {
+      background-color: var(--dark-purple);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      display: block;
+      margin: 18px auto 0 auto;
+      transition: all 0.2s ease;
+      box-shadow: 0 5px 14px rgba(43, 24, 66, 0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 18px rgba(43, 24, 66, 0.45);
+      background-color: var(--purple-hover);
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #F0F0F3;
+    }
+
+    .timer-badge {
+      background-color: var(--dark-purple);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .q-counter {
+      font-weight: 800;
+      color: var(--primary-orange);
+      font-size: 0.95rem;
+    }
+
+    /* MENU DE QUESTÕES DIVIDIDO POR TEMA */
+    .question-nav-wrapper {
+      background: #F4F2F8;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid #E2DCED;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topic-nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .topic-nav-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--dark-purple);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .topic-nav-label span.dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--primary-orange);
+      display: inline-block;
+    }
+
+    .topic-nav-buttons {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+
+    .q-grid-btn {
+      height: 30px;
+      border-radius: 8px;
+      border: 1.5px solid #CBD1D8;
+      background: #FFFFFF;
+      color: var(--dark-purple);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .q-grid-btn:hover {
+      border-color: var(--dark-purple);
+      background-color: #EFEBF5;
+    }
+
+    .q-grid-btn.active {
+      border-color: var(--primary-orange);
+      box-shadow: 0 0 0 2px var(--primary-orange);
+      font-weight: 800;
+    }
+
+    .q-grid-btn.answered {
+      background-color: #E2D9F3;
+      color: var(--dark-purple);
+    }
+
+    .q-grid-btn.checked {
+      background-color: var(--dark-purple);
+      color: #FFFFFF;
+      border-color: var(--dark-purple);
+    }
+
+    .topic-badge-inline {
+      display: inline-block;
+      background-color: #F4F0F9;
+      color: var(--primary-orange);
+      border: 1px solid rgba(241, 90, 36, 0.35);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .dialogue-box {
+      background-color: #F8F6FA;
+      border-left: 4px solid var(--dark-purple);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #222;
+    }
+
+    .dialogue-box strong {
+      color: var(--dark-purple);
+    }
+
+    .question-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--dark-purple);
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      background: #F9F9FB;
+      border: 2px solid #E5E5EA;
+      padding: 11px 15px;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      color: var(--dark-purple);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--dark-purple);
+      background-color: #F3EEFA;
+    }
+
+    .opt-btn.selected {
+      border-color: var(--dark-purple);
+      background-color: #EAE3F4;
+      font-weight: 700;
+    }
+
+    .opt-letter {
+      background: var(--dark-purple);
+      color: white;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.selected .opt-letter {
+      background: var(--primary-orange);
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      display: none;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .feedback-box.correct {
+      background-color: #E8F5E9;
+      color: var(--success-green);
+      border: 1.5px solid #A5D6A7;
+    }
+
+    .feedback-box.wrong {
+      background-color: #FFEBEE;
+      color: var(--error-red);
+      border: 1.5px solid #FFCDD2;
+    }
+
+    /* NAVEGAÇÃO DOS BOTÕES: [Previous] [Check] [Next] */
+    .quiz-nav-btns {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      gap: 8px;
+    }
+
+    .btn-quiz-nav {
+      background-color: var(--dark-purple);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+
+    .btn-quiz-nav:hover {
+      background-color: var(--purple-hover);
+    }
+
+    .btn-quiz-check {
+      background-color: var(--dark-purple);
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 10px rgba(43, 24, 66, 0.25);
+    }
+
+    .btn-quiz-check:hover {
+      background-color: var(--purple-hover);
+    }
+
+    .btn-quiz-check:disabled {
+      background-color: #D1D1D6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .score-badge {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary-orange);
+      margin: 8px 0 4px 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .stat-card {
+      background: #F8F6FA;
+      border: 1.5px solid #E2DCED;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-card .stat-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--dark-purple);
+    }
+
+    .stat-card.green .stat-val {
+      color: var(--success-green);
+    }
+
+    .stat-card.red .stat-val {
+      color: var(--error-red);
+    }
+
+    .stat-card .stat-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #555;
+      text-transform: uppercase;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      max-width: 380px;
+      width: 90%;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER FIXO -->
+  <div class="app-header" id="appHeader">
+    <div class="logo-card">
+      <img src="ideal.png" alt="Colégio Ideal" class="logo-img" onerror="this.onerror=null; this.src='https://placehold.co/120x120/2B1842/FFFFFF?text=Colegio+Ideal';">
+    </div>
+    <h1>Quiz de Língua Inglesa</h1>
+    <p>Colégio Ideal — 6º Ano (Fund II)</p>
+  </div>
+
+  <div class="container">
+    
+    <!-- PÁGINA 1: RESUMO DOS ASSUNTOS & INSTRUÇÕES -->
+    <div class="page active" id="page1">
+      <h2>Revisão e Dicas</h2>
+
+      <!-- CAIXA COM ROLAGEM CENTRALIZADA -->
+      <div class="summary-scrollbox">
+        <p>Olá, querido(a) aluno(a)! Revise os 5 conteúdos da atividade antes de iniciar o quiz de 30 questões:</p>
+        
+        <div class="topic-title">1. Question Words (What, Where, When, Who, How)</div>
+        <ul>
+          <li><strong>What</strong>: O quê / Qual (coisas, ações, preferências).</li>
+          <li><strong>Where</strong>: Onde (lugares, cidades, localização).</li>
+          <li><strong>When</strong>: Quando (datas, meses, dias da semana, horários).</li>
+          <li><strong>Who</strong>: Quem (pessoas).</li>
+          <li><strong>How</strong>: Como / Quanto (modo, idade com <i>How old</i>).</li>
+        </ul>
+
+        <div class="topic-title">2. There is vs. There are</div>
+        <ul>
+          <li><strong>There is</strong>: Existe / Há — usado no <u>singular</u> (<i>There is a big whiteboard</i>).</li>
+          <li><strong>There are</strong>: Existem / Há — usado no <u>plural</u> (<i>There are 25 students</i>).</li>
+        </ul>
+
+        <div class="topic-title">3. Simple Present (Do / Does)</div>
+        <ul>
+          <li><strong>DO</strong>: Usado com <i>I, You, We, They</i> em perguntas e negativas (<i>don't</i>).</li>
+          <li><strong>DOES</strong>: Usado com <i>He, She, It</i> em perguntas e negativas (<i>doesn't</i>). Na interrogativa e negativa, o verbo principal volta à forma base sem <b>-s</b>.</li>
+        </ul>
+
+        <div class="topic-title">4. Adverbs of Frequency in the Simple Present</div>
+        <p>Indicam frequência (<i>always, usually, often, sometimes, never</i>) e vêm <strong>antes</strong> do verbo principal (ou depois de <i>don't / doesn't</i>):</p>
+        <div class="example"><b>Affirmative:</b> She <b>always arrives</b> on time.<br><b>Negative:</b> She <b>doesn't always arrive</b> on time.<br><b>Interrogative:</b> <b>Does</b> she <b>always arrive</b> on time?</div>
+
+        <div class="topic-title">5. School Subjects (Vocabulary)</div>
+        <p>Disciplinas escolares: <i>Mathematics (Math), History, Geography, Science, English, Physical Education (P.E.), Art, Music</i>.</p>
+      </div>
+
+      <button class="btn" type="button" onclick="startQuiz()">Start quiz</button>
+    </div>
+
+    <!-- PÁGINA 2: APLICAÇÃO DO QUIZ -->
+    <div class="page" id="page2">
+      <div class="quiz-header">
+        <span class="q-counter" id="qCounter">Questão 1 de 30</span>
+        <div class="timer-badge">
+          ⏱️ <span id="timerDisplay">00:00</span>
+        </div>
+      </div>
+
+      <!-- MENU NUMÉRICO 1 A 30 DIVIDIDO POR TEMA -->
+      <div class="question-nav-wrapper" id="questionNavGrid"></div>
+
+      <!-- CONTEÚDO DA QUESTÃO -->
+      <div id="questionContainer"></div>
+
+      <!-- CAIXA DE FEEDBACK PEDAGÓGICO -->
+      <div class="feedback-box" id="feedbackBox"></div>
+
+      <!-- ORDEM DOS BOTÕES: PREVIOUS - CHECK - NEXT -->
+      <div class="quiz-nav-btns">
+        <button class="btn-quiz-nav" id="btnPrev" type="button" onclick="prevQuestion()">Previous</button>
+        <button class="btn-quiz-check" id="btnCheck" type="button" onclick="checkAnswer()">Check</button>
+        <button class="btn-quiz-nav" id="btnNext" type="button" onclick="nextQuestion()">Next</button>
+      </div>
+    </div>
+
+    <!-- PÁGINA 3: RESULTADO & RELATÓRIO -->
+    <div class="page" id="page3">
+      <h2>Resultado do Quiz</h2>
+      <div id="resultSummary" style="text-align: center; margin: 12px 0;"></div>
+      
+      <div id="pedagogicalFeedback" style="background: #FFFDFB; border: 2px solid var(--primary-orange); padding: 14px; border-radius: 14px; margin: 15px 0;"></div>
+
+      <button class="btn" type="button" onclick="resetToHome()">Refazer Quiz</button>
+    </div>
+
+  </div>
+
+  <div class="modal-overlay" id="modalAlert">
+    <div class="modal-card">
+      <h3 style="color: var(--error-red); margin-bottom: 10px;">Aviso</h3>
+      <p id="modalMsg" style="font-size: 0.9rem; color: #444;"></p>
+      <button class="btn" type="button" style="margin-top: 14px;" onclick="closeModal()">Entender</button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       QUIZ 6º ANO - COLÉGIO IDEAL
+       - 30 Questões baseadas na atividade de fixação
+       - Enunciados e alternativas 100% em inglês (5 opções, 1 correta)
+       - Feedback pedagógico em português
+       - Menu dividido pelos 5 temas (6 questões por tema)
+       ========================================================= */
+
+    const SUPABASE_URL = 'https://iolqeovjhayslwkqsduf.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_qX1lct_Gb5xbFZZ4AnJ5_A_fuHwF7KD';
+
+    let supabaseClient = null;
+
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (error) {
+      console.warn('Supabase indisponível. Funcionando localmente.', error);
+      supabaseClient = null;
+    }
+
+    let currentQuestionIndex = 0;
+    let userAnswers = {};
+    let checkedQuestions = {};
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let quizStarted = false;
+    let lastNavTime = 0;
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function goToPage(pageNum) {
+      document.querySelectorAll('.page').forEach(function(page) {
+        page.classList.remove('active');
+      });
+
+      const targetPage = $('page' + pageNum);
+      if (!targetPage) return;
+
+      targetPage.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const topicGroups = [
+      { key: 'qw', label: '1. Question Words (1–6)', start: 0, end: 5 },
+      { key: 'there', label: '2. There is vs. There are (7–12)', start: 6, end: 11 },
+      { key: 'dodoes', label: '3. Simple Present: Do / Does (13–18)', start: 12, end: 17 },
+      { key: 'freq', label: '4. Adverbs of Frequency & Forms (19–24)', start: 18, end: 23 },
+      { key: 'subjects', label: '5. School Subjects Vocabulary (25–30)', start: 24, end: 29 }
+    ];
+
+    /* =========================
+       30 QUESTÕES (6 POR TEMA)
+       Posições das respostas corretas distribuídas de forma variada (sem padrões previsíveis)
+       ========================= */
+    const questions = [
+      // ==========================================================
+      // TOPIC 1: QUESTION WORDS (Q1 to Q6)
+      // ==========================================================
+      {
+        id: 1,
+        topic: 'qw',
+        topicName: 'Question Words',
+        dialogue: "<strong>Question:</strong> _______ is your favorite school subject?<br><strong>Answer:</strong> My favorite subject is English.",
+        text: "Complete the question by choosing the correct question word according to the answer:",
+        options: ["Where", "Who", "What", "When", "How"],
+        answer: "What",
+        exp: "A resposta menciona uma disciplina escolar ('English'). Para perguntar 'qual' ou 'o quê', usamos <strong>What</strong>."
+      },
+      {
+        id: 2,
+        topic: 'qw',
+        topicName: 'Question Words',
+        dialogue: "<strong>Question:</strong> _______ do you live?<br><strong>Answer:</strong> I live in Aracaju.",
+        text: "Choose the appropriate question word to complete the question:",
+        options: ["When", "Where", "How", "What", "Who"],
+        answer: "Where",
+        exp: "A resposta indica um lugar/cidade ('in Aracaju'). Para perguntar sobre localização ('onde'), usamos <strong>Where</strong>."
+      },
+      {
+        id: 3,
+        topic: 'qw',
+        topicName: 'Question Words',
+        dialogue: "<strong>Question:</strong> _______ is your English teacher?<br><strong>Answer:</strong> Mr. Silva is my English teacher.",
+        text: "Select the question word that matches the context of the answer:",
+        options: ["How", "What", "When", "Where", "Who"],
+        answer: "Who",
+        exp: "A resposta identifica uma pessoa ('Mr. Silva'). Para perguntar 'quem', usamos <strong>Who</strong>."
+      },
+      {
+        id: 4,
+        topic: 'qw',
+        topicName: 'Question Words',
+        dialogue: "<strong>Question:</strong> _______ is your birthday?<br><strong>Answer:</strong> My birthday is in October.",
+        text: "Fill in the blank with the correct question word:",
+        options: ["When", "Who", "Where", "How", "What"],
+        answer: "When",
+        exp: "A resposta informa um mês/data ('in October'). Para perguntar sobre tempo ('quando'), usamos <strong>When</strong>."
+      },
+      {
+        id: 5,
+        topic: 'qw',
+        topicName: 'Question Words',
+        dialogue: "<strong>Question:</strong> _______ old are you?<br><strong>Answer:</strong> I am twelve years old.",
+        text: "Choose the correct word to complete the question about age:",
+        options: ["What", "How", "When", "Where", "Who"],
+        answer: "How",
+        exp: "Para perguntar a idade em inglês usamos a expressão <strong>How old</strong> ('Quantos anos')."
+      },
+      {
+        id: 6,
+        topic: 'qw',
+        topicName: 'Question Words',
+        dialogue: "<strong>Question:</strong> _______ do they have Math classes?<br><strong>Answer:</strong> They have Math classes on Mondays and Wednesdays.",
+        text: "Identify the context in the answer and choose the right question word:",
+        options: ["Who", "What", "Where", "When", "How"],
+        answer: "When",
+        exp: "A resposta informa os dias da semana ('on Mondays and Wednesdays'). Para perguntar 'quando', usamos <strong>When</strong>."
+      },
+
+      // ==========================================================
+      // TOPIC 2: THERE IS vs. THERE ARE (Q7 to Q12)
+      // ==========================================================
+      {
+        id: 7,
+        topic: 'there',
+        topicName: 'There is vs. There are',
+        dialogue: "<strong>Sentence:</strong> _______________ twenty-five students in my classroom.",
+        text: "Complete the sentence with the correct form according to the noun:",
+        options: ["There is", "There are", "There am", "There do", "There does"],
+        answer: "There are",
+        exp: "'Twenty-five students' está no plural. Para indicar existência no plural ('Há / Existem'), usamos <strong>There are</strong>."
+      },
+      {
+        id: 8,
+        topic: 'there',
+        topicName: 'There is vs. There are',
+        dialogue: "<strong>Sentence:</strong> _______________ a big whiteboard on the wall.",
+        text: "Choose the correct option to fill in the blank:",
+        options: ["There are", "There do", "There is", "There have", "There be"],
+        answer: "There is",
+        exp: "'A big whiteboard' está no singular (um quadro branco). Para o singular, usamos <strong>There is</strong>."
+      },
+      {
+        id: 9,
+        topic: 'there',
+        topicName: 'There is vs. There are',
+        dialogue: "<strong>Sentence:</strong> _______________ two English dictionaries on the teacher's desk.",
+        text: "Select the correct expression to complete the sentence:",
+        options: ["There is", "There does", "There am", "There are", "There has"],
+        answer: "There are",
+        exp: "'Two English dictionaries' é um substantivo no plural, portanto exige <strong>There are</strong>."
+      },
+      {
+        id: 10,
+        topic: 'there',
+        topicName: 'There is vs. There are',
+        dialogue: "<strong>Sentence:</strong> _______________ a new computer lab on the second floor.",
+        text: "Complete the sentence properly:",
+        options: ["There is", "There are", "There do", "There have", "There were"],
+        answer: "There is",
+        exp: "'A new computer lab' indica apenas um laboratório (singular), por isso usamos <strong>There is</strong>."
+      },
+      {
+        id: 11,
+        topic: 'there',
+        topicName: 'There is vs. There are',
+        dialogue: "<strong>Sentence:</strong> _______________ many books in the school library.",
+        text: "Choose the correct form to fill in the blank:",
+        options: ["There has", "There is", "There does", "There be", "There are"],
+        answer: "There are",
+        exp: "'Many books' (muitos livros) está no plural, exigindo <strong>There are</strong>."
+      },
+      {
+        id: 12,
+        topic: 'there',
+        topicName: 'There is vs. There are',
+        dialogue: "<strong>Sentence:</strong> _______________ an eraser inside my pencil case.",
+        text: "Which option correctly completes the sentence?",
+        options: ["There are", "There is", "There do", "There have", "There am"],
+        answer: "There is",
+        exp: "O artigo indefinido 'an' ('an eraser' = uma borracha) indica singular, exigindo <strong>There is</strong>."
+      },
+
+      // ==========================================================
+      // TOPIC 3: SIMPLE PRESENT - DO / DOES (Q13 to Q18)
+      // ==========================================================
+      {
+        id: 13,
+        topic: 'dodoes',
+        topicName: 'Simple Present (Do / Does)',
+        dialogue: "<strong>Question:</strong> _______ you always study English in the afternoon?",
+        text: "Choose the correct auxiliary verb to complete the question:",
+        options: ["Does", "Is", "Do", "Are", "Am"],
+        answer: "Do",
+        exp: "Com o pronome <strong>you</strong> e um verbo de ação ('study') no Simple Present, usamos o auxiliar <strong>Do</strong>."
+      },
+      {
+        id: 14,
+        topic: 'dodoes',
+        topicName: 'Simple Present (Do / Does)',
+        dialogue: "<strong>Question:</strong> _______ your best friend usually play soccer after school?",
+        text: "Select the correct auxiliary verb for the subject 'your best friend':",
+        options: ["Do", "Are", "Am", "Does", "Have"],
+        answer: "Does",
+        exp: "'Your best friend' equivale a 3ª pessoa do singular (<strong>He</strong> ou <strong>She</strong>), exigindo o auxiliar <strong>Does</strong>."
+      },
+      {
+        id: 15,
+        topic: 'dodoes',
+        topicName: 'Simple Present (Do / Does)',
+        dialogue: "<strong>Question:</strong> Where _______ your parents work?",
+        text: "Fill in the blank with the appropriate auxiliary verb:",
+        options: ["does", "do", "is", "has", "am"],
+        answer: "do",
+        exp: "'Your parents' (seus pais) está no plural (<strong>They</strong>). No Simple Present, usamos <strong>do</strong> com They."
+      },
+      {
+        id: 16,
+        topic: 'dodoes',
+        topicName: 'Simple Present (Do / Does)',
+        dialogue: "<strong>Question:</strong> _______ she often read books before going to bed?",
+        text: "Choose the auxiliary verb that agrees with the subject 'she':",
+        options: ["Does", "Do", "Are", "Is", "Have"],
+        answer: "Does",
+        exp: "Para perguntas no Simple Present com o pronome <strong>she</strong>, o auxiliar obrigatório é <strong>Does</strong>."
+      },
+      {
+        id: 17,
+        topic: 'dodoes',
+        topicName: 'Simple Present (Do / Does)',
+        dialogue: "<strong>Question:</strong> What time _______ the History class start?",
+        text: "Select the correct auxiliary verb for 'the History class':",
+        options: ["do", "are", "have", "am", "does"],
+        answer: "does",
+        exp: "'The History class' é singular (equivale a <strong>It</strong>), portanto a pergunta exige o auxiliar <strong>does</strong>."
+      },
+      {
+        id: 18,
+        topic: 'dodoes',
+        topicName: 'Simple Present (Do / Does)',
+        dialogue: "<strong>Question:</strong> _______ we have Geography classes on Fridays?",
+        text: "Complete the question with the right auxiliary verb:",
+        options: ["Does", "Is", "Do", "Has", "Am"],
+        answer: "Do",
+        exp: "Com o pronome plural <strong>we</strong> e verbo de ação ('have'), usamos <strong>Do</strong>."
+      },
+
+      // ==========================================================
+      // TOPIC 4: ADVERBS OF FREQUENCY & FORMS (Q19 to Q24)
+      // ==========================================================
+      {
+        id: 19,
+        topic: 'freq',
+        topicName: 'Adverbs of Frequency & Forms',
+        dialogue: "<strong>Affirmative:</strong> You always do your homework in the evening.",
+        text: "Choose the correct NEGATIVE form of the sentence above:",
+        options: [
+          "You doesn't always do your homework in the evening.",
+          "You don't always do your homework in the evening.",
+          "You always don't does your homework in the evening.",
+          "You aren't always do your homework in the evening.",
+          "You don't always does your homework in the evening."
+        ],
+        answer: "You don't always do your homework in the evening.",
+        exp: "Com <strong>You</strong>, negamos usando <strong>don't</strong> antes do advérbio de frequência ('always') e mantemos o verbo principal na forma base ('do')."
+      },
+      {
+        id: 20,
+        topic: 'freq',
+        topicName: 'Adverbs of Frequency & Forms',
+        dialogue: "<strong>Affirmative:</strong> They usually play basketball on Saturdays.",
+        text: "Choose the correct INTERROGATIVE form of the sentence above:",
+        options: [
+          "Does they usually play basketball on Saturdays?",
+          "Are they usually play basketball on Saturdays?",
+          "Do they usually plays basketball on Saturdays?",
+          "Do they usually play basketball on Saturdays?",
+          "Usually do they play basketball on Saturdays?"
+        ],
+        answer: "Do they usually play basketball on Saturdays?",
+        exp: "A interrogativa com <strong>They</strong> começa com <strong>Do</strong>, seguida do sujeito, do advérbio ('usually') e do verbo sem flexão ('play')."
+      },
+      {
+        id: 21,
+        topic: 'freq',
+        topicName: 'Adverbs of Frequency & Forms',
+        dialogue: "<strong>Affirmative:</strong> She always arrives at school on time.",
+        text: "Choose the correct NEGATIVE form of the sentence above:",
+        options: [
+          "She doesn't always arrive at school on time.",
+          "She don't always arrive at school on time.",
+          "She doesn't always arrives at school on time.",
+          "She isn't always arrive at school on time.",
+          "She always doesn't arrives at school on time."
+        ],
+        answer: "She doesn't always arrive at school on time.",
+        exp: "Com <strong>She</strong>, usamos <strong>doesn't</strong> e o verbo principal perde o '-s' final, voltando para <strong>arrive</strong>."
+      },
+      {
+        id: 22,
+        topic: 'freq',
+        topicName: 'Adverbs of Frequency & Forms',
+        dialogue: "<strong>Affirmative:</strong> He usually studies Math after lunch.",
+        text: "Choose the correct INTERROGATIVE form of the sentence above:",
+        options: [
+          "Do he usually study Math after lunch?",
+          "Does he usually studies Math after lunch?",
+          "Is he usually study Math after lunch?",
+          "Does he usually studied Math after lunch?",
+          "Does he usually study Math after lunch?"
+        ],
+        answer: "Does he usually study Math after lunch?",
+        exp: "Na pergunta com <strong>He</strong>, usamos <strong>Does</strong> no início e o verbo 'studies' volta à forma base <strong>study</strong>."
+      },
+      {
+        id: 23,
+        topic: 'freq',
+        topicName: 'Adverbs of Frequency & Forms',
+        dialogue: "<strong>Affirmative:</strong> My brother often watches TV at night.",
+        text: "Choose the correct NEGATIVE form of the sentence above:",
+        options: [
+          "My brother don't often watch TV at night.",
+          "My brother doesn't often watches TV at night.",
+          "My brother doesn't often watch TV at night.",
+          "My brother isn't often watch TV at night.",
+          "My brother doesn't watch often TV at night."
+        ],
+        answer: "My brother doesn't often watch TV at night.",
+        exp: "'My brother' equivale a <strong>He</strong>. Usamos <strong>doesn't</strong> + advérbio ('often') + verbo na forma base (<strong>watch</strong>, sem '-es')."
+      },
+      {
+        id: 24,
+        topic: 'freq',
+        topicName: 'Adverbs of Frequency & Forms',
+        dialogue: "<strong>Affirmative:</strong> The school bus sometimes arrives late.",
+        text: "Choose the correct INTERROGATIVE form of the sentence above:",
+        options: [
+          "Does the school bus sometimes arrive late?",
+          "Do the school bus sometimes arrive late?",
+          "Does the school bus sometimes arrives late?",
+          "Is the school bus sometimes arrive late?",
+          "Does the school bus arrive sometimes late?"
+        ],
+        answer: "Does the school bus sometimes arrive late?",
+        exp: "'The school bus' equivale a <strong>It</strong>. A interrogativa começa com <strong>Does</strong> e o verbo 'arrives' volta para <strong>arrive</strong>."
+      },
+
+      // ==========================================================
+      // TOPIC 5: SCHOOL SUBJECTS VOCABULARY (Q25 to Q30)
+      // ==========================================================
+      {
+        id: 25,
+        topic: 'subjects',
+        topicName: 'School Subjects',
+        dialogue: "<strong>Definition:</strong> In _________________________, we learn about numbers, calculations, geometry, and equations.",
+        text: "Read the definition and choose the corresponding school subject:",
+        options: ["History", "Geography", "Science", "Mathematics (Math)", "Art"],
+        answer: "Mathematics (Math)",
+        exp: "A disciplina que estuda números, cálculos, geometria e equações é <strong>Mathematics (Math)</strong>."
+      },
+      {
+        id: 26,
+        topic: 'subjects',
+        topicName: 'School Subjects',
+        dialogue: "<strong>Definition:</strong> In _________________________, we study past events, ancient civilizations, and important historical figures.",
+        text: "Select the school subject that matches the definition:",
+        options: ["Geography", "History", "English", "Music", "Physical Education (P.E.)"],
+        answer: "History",
+        exp: "O estudo de eventos passados, civilizações antigas e figuras históricas pertence à disciplina de <strong>History</strong>."
+      },
+      {
+        id: 27,
+        topic: 'subjects',
+        topicName: 'School Subjects',
+        dialogue: "<strong>Definition:</strong> In _________________________, we learn about countries, maps, rivers, mountains, and climates.",
+        text: "Choose the correct school subject according to the definition:",
+        options: ["Science", "Art", "History", "Mathematics (Math)", "Geography"],
+        answer: "Geography",
+        exp: "Países, mapas, rios, montanhas e climas são estudados em <strong>Geography</strong>."
+      },
+      {
+        id: 28,
+        topic: 'subjects',
+        topicName: 'School Subjects',
+        dialogue: "<strong>Definition:</strong> In _________________________, we study plants, animals, the human body, and do experiments.",
+        text: "Identify the school subject described in the sentence:",
+        options: ["Science", "Music", "Geography", "English", "Art"],
+        answer: "Science",
+        exp: "O estudo de plantas, animais, corpo humano e experimentos faz parte de <strong>Science</strong>."
+      },
+      {
+        id: 29,
+        topic: 'subjects',
+        topicName: 'School Subjects',
+        dialogue: "<strong>Definition:</strong> In _________________________, we practice sports, run, jump, and exercise our bodies.",
+        text: "Which school subject corresponds to the definition above?",
+        options: ["Art", "History", "Physical Education (P.E.)", "Science", "Music"],
+        answer: "Physical Education (P.E.)",
+        exp: "Praticar esportes, correr, pular e exercitar o corpo são atividades de <strong>Physical Education (P.E.)</strong>."
+      },
+      {
+        id: 30,
+        topic: 'subjects',
+        topicName: 'School Subjects',
+        dialogue: "<strong>Definition:</strong> In _________________________, we draw, paint, sculpt, and learn about famous painters.",
+        text: "Select the correct school subject to complete the definition:",
+        options: ["Music", "English", "Geography", "Art", "Mathematics (Math)"],
+        answer: "Art",
+        exp: "Desenhar, pintar, esculpir e estudar pintores famosos são conteúdos de <strong>Art</strong>."
+      }
+    ];
+
+    /* =========================
+       UTILITÁRIOS E SEGURANÇA
+       ========================= */
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /* =========================
+       INÍCIO DO QUIZ
+       ========================= */
+
+    function startQuiz() {
+      quizStarted = true;
+      currentQuestionIndex = 0;
+      userAnswers = {};
+      checkedQuestions = {};
+      timerSeconds = 0;
+      lastNavTime = Date.now();
+
+      clearInterval(timerInterval);
+      $('timerDisplay').innerText = '00:00';
+
+      renderQuestionGrid();
+      renderQuestion();
+      goToPage(2);
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(function() {
+        timerSeconds++;
+        const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+        const secs = String(timerSeconds % 60).padStart(2, '0');
+        $('timerDisplay').innerText = mins + ':' + secs;
+      }, 1000);
+    }
+
+    /* =========================
+       MENU DE QUESTÕES DIVIDIDO POR TEMA
+       ========================= */
+
+    function renderQuestionGrid() {
+      const grid = $('questionNavGrid');
+      let html = '';
+
+      topicGroups.forEach(group => {
+        html += `<div class="topic-nav-group">`;
+        html += `<div class="topic-nav-label"><span class="dot"></span>${escapeHtml(group.label)}</div>`;
+        html += `<div class="topic-nav-buttons">`;
+
+        for (let i = group.start; i <= group.end; i++) {
+          const qId = questions[i].id;
+          let stateClass = '';
+
+          if (i === currentQuestionIndex) {
+            stateClass += ' active';
+          }
+          if (checkedQuestions[qId]) {
+            stateClass += ' checked';
+          } else if (userAnswers[qId]) {
+            stateClass += ' answered';
+          }
+
+          html += `<button class="q-grid-btn ${stateClass}" type="button" onclick="jumpToQuestion(${i})">${i + 1}</button>`;
+        }
+
+        html += `</div></div>`;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    function jumpToQuestion(index) {
+      const agora = Date.now();
+      if (agora - lastNavTime < 200) return;
+      lastNavTime = agora;
+
+      currentQuestionIndex = index;
+      renderQuestionGrid();
+      renderQuestion();
+    }
+
+    /* =========================
+       RENDERIZAÇÃO DA QUESTÃO
+       ========================= */
+
+    function renderQuestion() {
+      const q = questions[currentQuestionIndex];
+      if (!q) return;
+
+      const container = $('questionContainer');
+      const feedbackBox = $('feedbackBox');
+
+      feedbackBox.style.display = 'none';
+      feedbackBox.className = 'feedback-box';
+
+      $('qCounter').innerText = `Questão ${currentQuestionIndex + 1} de ${questions.length}`;
+
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      let html = '';
+
+      if (q.topicName) {
+        html += `<div class="topic-badge-inline">${escapeHtml(q.topicName)}</div>`;
+      }
+
+      if (q.dialogue) {
+        html += `<div class="dialogue-box">${q.dialogue}</div>`;
+      }
+
+      html += `<div class="question-title">${escapeHtml(q.text)}</div>`;
+      html += '<div class="options-grid">';
+
+      q.options.forEach((opt, idx) => {
+        const isSelected = userAnswers[q.id] === opt ? 'selected' : '';
+        const letter = letters[idx] || '';
+
+        html += `
+          <button class="opt-btn ${isSelected}" type="button" onclick="selectOption('${escapeHtml(opt)}')">
+            <span class="opt-letter">${letter}</span>
+            <span>${escapeHtml(opt)}</span>
+          </button>
+        `;
+      });
+
+      html += '</div>';
+      container.innerHTML = html;
+
+      // Atualiza botões
+      $('btnPrev').style.visibility = currentQuestionIndex === 0 ? 'hidden' : 'visible';
+      $('btnNext').innerText = currentQuestionIndex === questions.length - 1 ? 'Finalizar' : 'Next';
+      $('btnCheck').disabled = !!checkedQuestions[q.id];
+
+      if (checkedQuestions[q.id]) {
+        showQuestionFeedback();
+      }
+    }
+
+    function selectOption(opt) {
+      const q = questions[currentQuestionIndex];
+      if (!q || checkedQuestions[q.id]) return;
+
+      userAnswers[q.id] = opt;
+      renderQuestionGrid();
+      renderQuestion();
+    }
+
+    function checkAnswer() {
+      const q = questions[currentQuestionIndex];
+      if (!q || checkedQuestions[q.id]) return;
+
+      const userAns = userAnswers[q.id];
+      if (!userAns) {
+        const feedbackBox = $('feedbackBox');
+        feedbackBox.className = 'feedback-box wrong';
+        feedbackBox.style.display = 'block';
+        feedbackBox.innerHTML = '<strong>⚠️ Escolha uma das opções antes de clicar em Check.</strong>';
+        return;
+      }
+
+      checkedQuestions[q.id] = true;
+      renderQuestionGrid();
+      showQuestionFeedback();
+      $('btnCheck').disabled = true;
+    }
+
+    function showQuestionFeedback() {
+      const q = questions[currentQuestionIndex];
+      const feedbackBox = $('feedbackBox');
+      if (!q) return;
+
+      const userAns = userAnswers[q.id];
+      const isCorrect = userAns === q.answer;
+
+      feedbackBox.style.display = 'block';
+
+      if (isCorrect) {
+        feedbackBox.className = 'feedback-box correct';
+        feedbackBox.innerHTML = `
+          <strong>✨ Muito bem! Resposta Correta!</strong><br>
+          <strong>Explicação:</strong> ${q.exp}
+        `;
+      } else {
+        feedbackBox.className = 'feedback-box wrong';
+        feedbackBox.innerHTML = `
+          <strong>❌ Resposta Incorreta.</strong><br>
+          <strong>Sua resposta:</strong> ${escapeHtml(userAns)}<br>
+          <strong>Resposta correta:</strong> <strong>${escapeHtml(q.answer)}</strong><br>
+          <strong>Explicação:</strong> ${q.exp}
+        `;
+      }
+    }
+
+    /* =========================
+       ORDEM DOS BOTÕES E NAVEGAÇÃO
+       ========================= */
+
+    function prevQuestion() {
+      const agora = Date.now();
+      if (agora - lastNavTime < 300) return;
+      lastNavTime = agora;
+
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        renderQuestionGrid();
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      const agora = Date.now();
+      if (agora - lastNavTime < 300) return;
+      lastNavTime = agora;
+
+      if (currentQuestionIndex < questions.length - 1) {
+        currentQuestionIndex++;
+        renderQuestionGrid();
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    /* =========================
+       FINALIZAÇÃO & RELATÓRIO COM NOTA DE 0 A 10 E PORCENTAGEM
+       ========================= */
+
+    async function finishQuiz() {
+      if (!quizStarted) return;
+
+      clearInterval(timerInterval);
+      quizStarted = false;
+
+      let correctCount = 0;
+      const errorsByTopic = {
+        qw: 0,
+        there: 0,
+        dodoes: 0,
+        freq: 0,
+        subjects: 0
+      };
+
+      questions.forEach(q => {
+        const uAns = userAnswers[q.id];
+        if (uAns === q.answer) {
+          correctCount++;
+        } else {
+          if (errorsByTopic[q.topic] !== undefined) {
+            errorsByTopic[q.topic]++;
+          }
+        }
+      });
+
+      const total = questions.length;
+      const wrongCount = total - correctCount;
+      const grade = ((correctCount / total) * 10).toFixed(1);
+      const accuracyPct = ((correctCount / total) * 100).toFixed(1);
+      const errorPct = ((wrongCount / total) * 100).toFixed(1);
+
+      $('resultSummary').innerHTML = `
+        <h3 style="color: var(--dark-purple);">Quiz Concluído!</h3>
+        <div class="score-badge">Nota: ${grade} / 10</div>
+        <p style="font-size: 0.92rem; color: #444; font-weight: 600;">
+          Aproveitamento Geral: <strong>${accuracyPct}%</strong> de acertos (${errorPct}% de erros)
+        </p>
+        <div class="stats-grid">
+          <div class="stat-card green">
+            <div class="stat-val">${correctCount} (${accuracyPct}%)</div>
+            <div class="stat-lbl">Acertos</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-val">${wrongCount} (${errorPct}%)</div>
+            <div class="stat-lbl">Erros</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">${Math.floor(timerSeconds / 60)}m ${timerSeconds % 60}s</div>
+            <div class="stat-lbl">Tempo Total</div>
+          </div>
+        </div>
+      `;
+
+      let fbText = '<strong style="color: var(--dark-purple); font-size: 0.98rem;">Análise de Desempenho por Conteúdo:</strong><br>';
+
+      if (wrongCount === 0) {
+        fbText += '<p style="margin-top:6px;"><strong>Desempenho Perfeito! 🎉</strong> Nota 10 (100% de acertos)! Você demonstrou domínio completo em todos os 5 temas avaliados!</p>';
+      } else {
+        fbText += `<p style="margin-top:6px;">Você acertou <strong>${correctCount}</strong> questão(ões) (${accuracyPct}%) e errou <strong>${wrongCount}</strong> (${errorPct}%). Veja o diagnóstico por tema:</p><ul style="margin-top:8px;">`;
+
+        const topicDescriptions = [
+          {
+            key: 'qw',
+            title: '1. Question Words (What, Where, When, Who, How)',
+            tip: 'Observe sempre o contexto da resposta: <i>What</i> (coisas/preferências), <i>Where</i> (lugares), <i>When</i> (tempo/datas), <i>Who</i> (pessoas) e <i>How</i> (modo/idade).'
+          },
+          {
+            key: 'there',
+            title: '2. There is vs. There are',
+            tip: 'Verifique se o substantivo após a lacuna está no singular (<i>There is</i>) ou no plural (<i>There are</i>).'
+          },
+          {
+            key: 'dodoes',
+            title: '3. Simple Present (Do / Does)',
+            tip: 'Use <i>Does</i> apenas para <i>He, She, It</i> (3ª pessoa do singular) e <i>Do</i> para <i>I, You, We, They</i>.'
+          },
+          {
+            key: 'freq',
+            title: '4. Adverbs of Frequency & Negative/Interrogative Forms',
+            tip: 'Em perguntas e negativas no Simple Present, o verbo principal volta à forma base (sem <b>-s</b>) e o advérbio permanece antes do verbo principal.'
+          },
+          {
+            key: 'subjects',
+            title: '5. School Subjects (Vocabulary)',
+            tip: 'Revise as palavras-chave que definem cada matéria escolar em inglês (ex: <i>numbers</i> → Math, <i>maps</i> → Geography, <i>experiments</i> → Science).'
+          }
+        ];
+
+        topicDescriptions.forEach(item => {
+          const errs = errorsByTopic[item.key];
+          const topicCorrect = 6 - errs;
+          const topicPct = Math.round((topicCorrect / 6) * 100);
+          if (errs === 0) {
+            fbText += `<li><strong>${item.title}:</strong> 6/6 acertos (100%) — Excelente domínio!</li>`;
+          } else {
+            fbText += `<li><strong>${item.title}:</strong> ${topicCorrect}/6 acertos (${topicPct}%) — ${errs} erro(s). <i>Dica:</i> ${item.tip}</li>`;
+          }
+        });
+
+        fbText += '</ul>';
+      }
+
+      $('pedagogicalFeedback').innerHTML = fbText;
+
+      goToPage(3);
+    }
+
+    /* =========================
+       RESET / MODAL
+       ========================= */
+
+    function resetToHome() {
+      clearInterval(timerInterval);
+      quizStarted = false;
+      currentQuestionIndex = 0;
+      userAnswers = {};
+      checkedQuestions = {};
+      timerSeconds = 0;
+
+      goToPage(1);
+    }
+
+    function showModal(msg) {
+      $('modalMsg').innerText = msg;
+      $('modalAlert').style.display = 'flex';
+    }
+
+    function closeModal() {
+      $('modalAlert').style.display = 'none';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      goToPage(1);
+    });
+  </script>
+</body>
+</html>
